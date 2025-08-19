@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstroTools - Age Calculator & Kundli Maker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        header p {
+            color: #c5c8d9;
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .tab-button {
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px 8px 0 0;
+            margin: 0 5px;
+        }
+        
+        .tab-button.active {
+            background: #4a4c72;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #c5c8d9;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #ff7e5f;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            width: 100%;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff7e5f;
+            font-size: 1.5rem;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ff7e5f;
+            margin: 10px 0;
+        }
+        
+        .result-label {
+            color: #c5c8d9;
+        }
+        
+        .kundli-result {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .zodiac-sign {
+            font-size: 5rem;
+            margin: 20px 0;
+        }
+        
+        .prediction {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .prediction h3 {
+            color: #ff7e5f;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #c5c8d9;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .error-message {
+            color: #ff3860;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .result-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .tab-button {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-button {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AstroTools</h1>
+            <p>Calculate your exact age and generate your personal Kundli (Vedic astrology chart)</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-button active" data-tab="age-calculator">Age Calculator</button>
+            <button class="tab-button" data-tab="kundli-maker">Kundli Maker</button>
+        </div>
+        
+        <!-- Age Calculator Tab -->
+        <div class="tab-content active" id="age-calculator">
+            <h2>Age Calculator</h2>
+            <p>Enter your birthdate to calculate your exact age</p>
+            
+            <div class="form-group">
+                <label for="birthdate">Birth Date</label>
+                <input type="date" id="birthdate" class="form-control" max="2023-12-31">
+                <div class="error-message" id="birthdate-error">Please enter a valid birth date</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="age-time">Time of Birth (optional)</label>
+                <input type="time" id="age-time" class="form-control">
+            </div>
+            
+            <button id="calculate-age" class="btn">Calculate Age</button>
+            
+            <div class="result-container" id="age-result">
+                <h3 class="result-title">Your Age</h3>
+                <div class="result-grid">
+                    <div class="result-box">
+                        <div class="result-value" id="years">0</div>
+                        <div class="result-label">Years</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-value" id="months">0</div>
+                        <div class="result-label">Months</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-value" id="days">0</div>
+                        <div class="result-label">Days</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-value" id="hours">0</div>
+                        <div class="result-label">Hours</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Kundli Maker Tab -->
+        <div class="tab-content" id="kundli-maker">
+            <h2>Kundli Maker</h2>
+            <p>Enter your birth details to generate your basic Kundli</p>
+            
+            <div class="form-group">
+                <label for="kundli-name">Full Name</label>
+                <input type="text" id="kundli-name" class="form-control" placeholder="Enter your full name">
+                <div class="error-message" id="name-error">Please enter your name</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="kundli-dob">Date of Birth</label>
+                <input type="date" id="kundli-dob" class="form-control" max="2023-12-31">
+                <div class="error-message" id="dob-error">Please enter a valid date of birth</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="kundli-time">Time of Birth</label>
+                <input type="time" id="kundli-time" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="kundli-place">Place of Birth</label>
+                <input type="text" id="kundli-place" class="form-control" placeholder="Enter your birth place">
+            </div>
+            
+            <button id="generate-kundli" class="btn">Generate Kundli</button>
+            
+            <div class="result-container" id="kundli-result">
+                <h3 class="result-title">Your Kundli</h3>
+                
+                <div class="kundli-result">
+                    <div class="zodiac-sign" id="zodiac-sign">♋</div>
+                    <h3 id="zodiac-name">Cancer</h3>
+                    <p>Birth Star: <span id="birth-star">Pushya</span></p>
+                </div>
+                
+                <div class="result-grid">
+                    <div class="result-box">
+                        <div class="result-label">Lagna</div>
+                        <div class="result-value" id="lagna">Karka</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Nakshatra</div>
+                        <div class="result-value" id="nakshatra">Pushya</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Rashi</div>
+                        <div class="result-value" id="rashi">Karka</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Planet Ruler</div>
+                        <div class="result-value" id="planet">Moon</div>
+                    </div>
+                </div>
+                
+                <div class="prediction">
+                    <h3>Today's Prediction</h3>
+                    <p id="prediction-text">Today is a favorable day for you. You may find success in creative pursuits. Financial matters look positive. Relationships may require some attention and care. Avoid making hasty decisions.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>AstroTools &copy; 2023 | Age Calculator & Kundli Maker</p>
+            <p>Note: This is a simplified version for demonstration purposes.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons and content
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                // Show corresponding content
+                const tabId = button.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Age Calculator functionality
+        document.getElementById('calculate-age').addEventListener('click', () => {
+            const birthdateInput = document.getElementById('birthdate');
+            const birthdate = new Date(birthdateInput.value);
+            const now = new Date();
+            
+            // Input validation
+            if (!birthdateInput.value || isNaN(birthdate)) {
+                document.getElementById('birthdate-error').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('birthdate-error').style.display = 'none';
+            }
+            
+            // Check if birthdate is in the future
+            if (birthdate > now) {
+                document.getElementById('birthdate-error').textContent = 'Birth date cannot be in the future';
+                document.getElementById('birthdate-error').style.display = 'block';
+                return;
+            }
+            
+            // Calculate difference
+            let years = now.getFullYear() - birthdate.getFullYear();
+            let months = now.getMonth() - birthdate.getMonth();
+            let days = now.getDate() - birthdate.getDate();
+            
+            // Get time difference if time is provided
+            let hours = 0;
+            const timeInput = document.getElementById('age-time').value;
+            if (timeInput) {
+                const [hoursInput, minutesInput] = timeInput.split(':').map(Number);
+                hours = now.getHours() - hoursInput;
+                const minutes = now.getMinutes() - minutesInput;
+                
+                if (minutes < 0) {
+                    hours--;
+                }
+            }
+            
+            // Adjust negative values
+            if (hours < 0) {
+                hours += 24;
+                days--;
+            }
+            
+            if (days < 0) {
+                months--;
+                // Days in previous month
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            // Update the UI
+            document.getElementById('years').textContent = years;
+            document.getElementById('months').textContent = months;
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            
+            // Show result
+            document.getElementById('age-result').classList.add('show');
+        });
+        
+        // Kundli Maker functionality
+        document.getElementById('generate-kundli').addEventListener('click', () => {
+            const name = document.getElementById('kundli-name').value;
+            const dobInput = document.getElementById('kundli-dob');
+            const dob = dobInput.value;
+            
+            // Input validation
+            if (!name) {
+                document.getElementById('name-error').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('name-error').style.display = 'none';
+            }
+            
+            if (!dob) {
+                document.getElementById('dob-error').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('dob-error').style.display = 'none';
+            }
+            
+            // Simple zodiac sign calculation based on month and day
+            const birthDate = new Date(dob);
+            const day = birthDate.getDate();
+            const month = birthDate.getMonth() + 1;
+            
+            // Fixed zodiac sign calculation
+            const zodiacSigns = [
+                { sign: "♈", name: "Aries", start: [3, 21], end: [4, 19] },
+                { sign: "♉", name: "Taurus", start: [4, 20], end: [5, 20] },
+                { sign: "♊", name: "Gemini", start: [5, 21], end: [6, 20] },
+                { sign: "♋", name: "Cancer", start: [6, 21], end: [7, 22] },
+                { sign: "♌", name: "Leo", start: [7, 23], end: [8, 22] },
+                { sign: "♍", name: "Virgo", start: [8, 23], end: [9, 22] },
+                { sign: "♎", name: "Libra", start: [9, 23], end: [10, 22] },
+                { sign: "♏", name: "Scorpio", start: [10, 23], end: [11, 21] },
+                { sign: "♐", name: "Sagittarius", start: [11, 22], end: [12, 21] },
+                { sign: "♑", name: "Capricorn", start: [12, 22], end: [1, 19] },
+                { sign: "♒", name: "Aquarius", start: [1, 20], end: [2, 18] },
+                { sign: "♓", name: "Pisces", start: [2, 19], end: [3, 20] }
+            ];
+            
+            let zodiac = { sign: "♋", name: "Cancer" }; // Default
+            
+            for (const z of zodiacSigns) {
+                const [startMonth, startDay] = z.start;
+                const [endMonth, endDay] = z.end;
+                
+                // Handle Capricorn (crosses year boundary)
+                if (startMonth === 12 && endMonth === 1) {
+                    if ((month === 12 && day >= startDay) || (month === 1 && day <= endDay)) {
+                        zodiac = z;
+                        break;
+                    }
+                } 
+                // Handle other signs
+                else if ((month === startMonth && day >= startDay) || (month === endMonth && day <= endDay)) {
+                    zodiac = z;
+                    break;
+                }
+            }
+            
+            // Update the UI with kundli information
+            document.getElementById('zodiac-sign').textContent = zodiac.sign;
+            document.getElementById('zodiac-name').textContent = zodiac.name;
+            
+            // Simple logic to determine other astrological elements based on zodiac
+            const astroData = {
+                "Aries": { lagna: "Mesha", nakshatra: "Ashwini", rashi: "Mesha", planet: "Mars" },
+                "Taurus": { lagna: "Vrishabha", nakshatra: "Krittika", rashi: "Vrishabha", planet: "Venus" },
+                "Gemini": { lagna: "Mithuna", nakshatra: "Mrigashira", rashi: "Mithuna", planet: "Mercury" },
+                "Cancer": { lagna: "Karka", nakshatra: "Pushya", rashi: "Karka", planet: "Moon" },
+                "Leo": { lagna: "Simha", nakshatra: "Magha", rashi: "Simha", planet: "Sun" },
+                "Virgo": { lagna: "Kanya", nakshatra: "Chitra", rashi: "Kanya", planet: "Mercury" },
+                "Libra": { lagna: "Tula", nakshatra: "Swati", rashi: "Tula", planet: "Venus" },
+                "Scorpio": { lagna: "Vrishchika", nakshatra: "Anuradha", rashi: "Vrishchika", planet: "Pluto" },
+                "Sagittarius": { lagna: "Dhanu", nakshatra: "Mula", rashi: "Dhanu", planet: "Jupiter" },
+                "Capricorn": { lagna: "Makara", nakshatra: "Uttara Ashadha", rashi: "Makara", planet: "Saturn" },
+                "Aquarius": { lagna: "Kumbha", nakshatra: "Dhanishta", rashi: "Kumbha", planet: "Uranus" },
+                "Pisces": { lagna: "Meena", nakshatra: "Revati", rashi: "Meena", planet: "Neptune" }
+            };
+            
+            const data = astroData[zodiac.name];
+            document.getElementById('lagna').textContent = data.lagna;
+            document.getElementById('nakshatra').textContent = data.nakshatra;
+            document.getElementById('rashi').textContent = data.rashi;
+            document.getElementById('planet').textContent = data.planet;
+            document.getElementById('birth-star').textContent = data.nakshatra;
+            
+            // Show result
+            document.getElementById('kundli-result').classList.add('show');
+        });
+    </script>
+</body>
+</html>
